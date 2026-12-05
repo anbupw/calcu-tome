@@ -1,7 +1,7 @@
 {
   "name": "Simulator Craft Tome",
   "short_name": "Craft Tome",
-  "description": "Simulator craft tome untuk game perfect world",
+  "description": "Simulator craft tome for game Perfect World",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",

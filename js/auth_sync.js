@@ -27,7 +27,7 @@ auth.onAuthStateChanged(user => {
                 </div>
 
                 ${isAdmin ? `
-                    <button style="background: #8b5cf6; color: white; border: none; padding: 6px 14px; font-size: 0.75rem; width: auto; border-radius: 6px; font-weight: 600; margin-bottom: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" onclick="window.location.href='https://anbupw.github.io/calcu-tome/admin'">
+                    <button style="background: #8b5cf6; color: white; border: none; padding: 6px 14px; font-size: 0.75rem; width: auto; border-radius: 6px; font-weight: 600; margin-bottom: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" onclick="window.location.href='https://anbupw.github.io/calcu-tome/anuna'">
                         <i class="fas fa-user-shield"></i> Admin Panel
                     </button>
                     <br>

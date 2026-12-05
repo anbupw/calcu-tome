@@ -45,7 +45,6 @@
         animation-play-state: paused; 
     }
 
-    /* 💻 DESKTOP: Banner melayang menempel di ujung atas layar */
     .dynamic-banner {
         position: fixed;
         top: 0;
@@ -67,7 +66,6 @@
         background: transparent; border: none; color: #9ca3af; font-size: 1.2rem; cursor: pointer; z-index: 10;
     }
 
-    /* 📱 SMARTPHONE: Banner menjadi Card yang menyatu di atas judul */
     @media (max-width: 768px) {
         .dynamic-banner {
             position: relative !important;
@@ -78,10 +76,10 @@
             border: 1px solid rgba(245, 158, 11, 0.2) !important;
         }
         .btn-close-banner {
-            display: none !important; /* Tombol X disembunyikan */
+            display: none !important;
         }
         .dynamic-banner .marquee-box {
-            width: 100% !important; /* Teks full lebar */
+            width: 100% !important;
         }
     }
 </style>
@@ -257,7 +255,7 @@
 
 	<footer class="footer">
 		<div class="footer-text" data-i18n="footerText">
-			Simulator Crafting Tome &copy; 2026 | Dibuat oleh <strong>Sulfikar</strong>
+			Simulator Crafting Tome &copy; 2026 | Dibuat oleh <strong>Anbupw</strong>
 		</div>
 		<div class="social-icons">
 			<a href="#" target="_blank" title="Telegram"><i class="fab fa-telegram"></i></a>
@@ -276,15 +274,15 @@
 			<button class="btn-purple" onclick="toggleLanguage()" id="langBtn">🌐 Switch to English</button>
 			
 			<button id="pwaInstallBtn" style="display: none; background: #10b981; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; align-items: center; justify-content: center; gap: 8px;">
-				<i class="fas fa-download"></i> <span data-i18n="pwaInstall">Install Aplikasi (HP / PC)</span>
+				<i class="fas fa-download"></i> <span data-i18n="pwaInstall">Install App</span>
 			</button>
 
 			<button id="pwaUpdateBtn" style="display: none; background: #3b82f6; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; align-items: center; justify-content: center; gap: 8px;">
-				<i class="fas fa-sync-alt"></i> <span data-i18n="pwaUpdate">Update Versi Baru Tersedia!</span>
+				<i class="fas fa-sync-alt"></i> <span data-i18n="pwaUpdate">Update Tersedia!</span>
 			</button>
 			
 			<button class="btn-danger" onclick="resetCalculator()">
-				<span data-i18n="btnReset">🔄 Reset Kalkulator</span>
+				<span data-i18n="btnReset">🔄 Reset Simulator</span>
 			</button>
 		</div>
 	</div>
