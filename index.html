@@ -291,27 +291,29 @@
                         </svg>
                         <span data-i18n="title2">Rincian Crafting Tome</span>
                     </h2>
-                    <div class="podzagolovok" style="gap: 8px;">
+                    <div class="podzagolovok" style="display: flex; flex-wrap: wrap; gap: 8px;">
                         <input type="number" id="mnojitel" value="1" min="1" max="99" oninput="sanitizeMultiplier(this)">
                         <button class="btn-calc" data-i18n="btnCalc" onclick="processTree(rightTreeId)">Hitung Kuantitas</button>
 
-                        <button class="btn-icon" onclick="copyShoppingList()" data-i18n-title="btnCopy" title="Salin Daftar Belanja">
-                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
-                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                            </svg>
-                        </button>
-                        <button class="btn-icon" id="btnCompact" onclick="toggleCompactMode()" data-i18n-title="btnCompact" title="Toggle Mode Ringkas">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="btn-icon" id="btnFavorite" onclick="saveFavorite()" data-i18n-title="btnFav" title="Simpan sebagai Favorit">
-                            <i class="far fa-star"></i>
-                        </button>
-                        <button class="btn-icon" onclick="loadFavorite()" data-i18n-title="btnLoadFav" title="Muat Favorit Tersimpan">
-                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
-                            </svg>
-                        </button>
+                        <div style="display: flex; gap: 8px; width: 100%; align-items: center;">
+                            <button class="btn-icon" onclick="copyShoppingList()" data-i18n-title="btnCopy" title="Salin Daftar Belanja">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                </svg>
+                            </button>
+                            <button class="btn-icon" id="btnCompact" onclick="toggleCompactMode()" data-i18n-title="btnCompact" title="Toggle Mode Ringkas">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon" id="btnFavorite" onclick="saveFavorite()" data-i18n-title="btnFav" title="Simpan sebagai Favorit">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <button class="btn-icon" onclick="loadFavorite()" data-i18n-title="btnLoadFav" title="Muat Favorit Tersimpan">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="progress-container">
