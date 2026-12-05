@@ -230,6 +230,28 @@ h1::before, h2::before { content: ''; display: inline-block; width: 12px; height
 	.main-column { gap: 16px; }
 	.calc-card { padding: 15px; border-radius: 14px; }
 	.floating-tooltip { pointer-events: auto !important; max-width: 90%; }
+	#cardCraft .podzagolovok {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    #cardCraft .podzagolovok #mnojitel {
+        order: 1;
+    }
+    #cardCraft .podzagolovok .btn-calc {
+        order: 2;
+        flex: 1; /* Opsional: hapus baris ini jika ukuran tombol Hitung Kuantitas ingin tetap seperti semula */
+    }
+    #cardCraft .podzagolovok::after {
+        content: "";
+        flex-basis: 100%;
+        height: 0;
+        margin-top: -8px;
+        order: 3;
+    }
+    #cardCraft .podzagolovok .btn-icon {
+        order: 4;
+    }
 }
 @media (max-width: 400px) {
 	.vybor { right: 10px; left: 10px; width: auto; bottom: 85px; }

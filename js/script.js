@@ -567,13 +567,10 @@ function processTree(id) {
 let craftHighlightTimer = null;
 
 function scrollToCraftOnMobile() {
-    // Sesuai breakpoint .mobile-navbar di style_2.css (<= 768px)
     if (window.innerWidth > 768) return;
 
     const craftNavItem = document.querySelector('[data-i18n="navCraft"]')?.closest('.nav-item');
     const craftHref = craftNavItem?.getAttribute('href');
-
-    // Prioritaskan elemen sesuai href navCraft, fallback ke card pembungkus #rightTree
     const rightTree = document.getElementById('rightTree');
     const targetSection =
         (craftHref && craftHref.startsWith('#') ? document.querySelector(craftHref) : null) ||
@@ -581,15 +578,12 @@ function scrollToCraftOnMobile() {
         rightTree;
 
     if (!targetSection) return;
-
-    // Jeda singkat agar render pohon crafting & penutupan modal selesai dulu
     setTimeout(() => {
         targetSection.scrollIntoView({
             behavior: 'smooth',
             block: 'start'
         });
 
-        // Pindahkan indikator .active di .mobile-navbar dari Target ke Crafting
         if (craftNavItem) {
             document.querySelectorAll('.mobile-navbar .nav-item').forEach((item) => {
                 item.classList.remove('active');
@@ -597,7 +591,6 @@ function scrollToCraftOnMobile() {
             craftNavItem.classList.add('active');
         }
 
-        // Jalankan animasi denyut .craft-highlight dari style_2.css
         const targetCard = targetSection.classList.contains('calc-card')
             ? targetSection
             : targetSection.closest('.calc-card') || targetSection;
@@ -833,7 +826,6 @@ function attemptCrafting(targetId) {
         if (!deductions[targetId]) deductions[targetId] = 0;
         deductions[targetId]++;
         
-        // Simpan Data
         if (typeof saveDataTrigger === 'function') {
             saveDataTrigger();
         } else if (typeof saveDeductionsToLocalStorage === 'function') {
