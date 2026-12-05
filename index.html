@@ -6,26 +6,18 @@
     <meta name="description" content="Simulator Crafting Tome for Game MMORPG Perfect World" />
     <title>Simulator Crafting Tome</title>
     <link rel="icon" type="image/x-icon" href="img/favicon.ico">
-
-    <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- PWA Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#3b82f6">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="img/icon-192.png">
-
-    <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
-    <!-- Main Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
 
     <style>
@@ -151,7 +143,6 @@
 </head>
 <body>
 
-    <!-- ================= LOGIN OVERLAY ================= -->
     <div id="loginOverlay" class="login-overlay" style="display: none;">
         <div class="login-card">
             <div class="login-logo">
@@ -178,10 +169,7 @@
         </div>
     </div>
 
-    <!-- ================= MAIN APPLICATION ================= -->
     <div id="appContent" style="display: none;">
-
-        <!-- Mobile Quick Navbar -->
         <div class="mobile-navbar">
             <a href="#cardTarget" class="nav-item">
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -198,15 +186,6 @@
                 </svg>
                 <span data-i18n="navCraft">Craft</span>
             </a>
-            <!--
-            <a href="#cardInventory" class="nav-item">
-                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-                    <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
-                </svg>
-                <span data-i18n="navInv">Inv</span>
-            </a>
-            -->
             <a href="#cardCost" class="nav-item">
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="8" cy="8" r="6"/>
@@ -226,10 +205,8 @@
 
         <div class="container">
 
-            <!-- ========== LEFT COLUMN ========== -->
             <div class="main-column">
 
-                <!-- Global Banner -->
                 <div id="globalBanner" class="dynamic-banner" style="display: none;">
                     <div class="marquee-box">
                         <div class="marquee-content">
@@ -247,7 +224,6 @@
                     </button>
                 </div>
 
-                <!-- Card: Target Pembuatan Tome -->
                 <div class="calc-card" id="cardTarget">
                     <h1>
                         <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -266,7 +242,6 @@
                     <div id="vyborDiv" class="branch"></div>
                 </div>
 
-                <!-- Card: Inventory -->
                 <div class="calc-card" id="cardInventory">
                     <h2>
                         <svg class="ui-icon ui-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -305,10 +280,7 @@
 
             </div>
 
-            <!-- ========== RIGHT COLUMN ========== -->
             <div class="main-column">
-
-                <!-- Card: Rincian Crafting Tome -->
                 <div class="calc-card" id="cardCraft">
                     <h2>
                         <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -355,7 +327,6 @@
                     <div id="rightTree" class="branch"></div>
                 </div>
 
-                <!-- Card: Estimasi Biaya Pasar -->
                 <div class="calc-card" id="cardCost">
                     <h2>
                         <svg class="ui-icon ui-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -399,7 +370,6 @@
                     </div>
                 </div>
 
-                <!-- Card: Chat Global -->
                 <div class="calc-card" id="cardChat" style="margin-top: 20px;">
                     <h2 style="display: flex; align-items: center; gap: 10px;">
                         <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -453,7 +423,6 @@
             </div>
         </div>
 
-        <!-- ================= FOOTER ================= -->
         <footer class="footer">
             <div class="footer-text" data-i18n="footerText">
                 Simulator Crafting Tome &copy; 2026 | Dibuat oleh <strong>Anbupw</strong>
@@ -466,7 +435,6 @@
             </div>
         </footer>
 
-        <!-- ================= FLOATING SETTINGS MENU ================= -->
         <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleMenu()" title="Pengaturan">
             <i class="fas fa-gear"></i>
         </button>
@@ -513,7 +481,6 @@
             </div>
         </div>
 
-        <!-- ================= MODALS ================= -->
         <div id="customModal" class="modal-backdrop" style="display: none;" onclick="if(event.target===this) closeModal()">
             <div class="modal-content">
                 <h3 id="modalTitle" data-i18n="modalTitleAdd">Simpan ke Inventaris</h3>
@@ -565,7 +532,6 @@
             </div>
         </div>
 
-        <!-- Modal Hasil Crafting -->
         <div id="craftResultModal" class="modal-backdrop" style="display: none; z-index: 2005;" onclick="if(event.target===this) closeCraftResultModal()">
             <div class="modal-content craft-result-card">
                 <div id="craftResultVisual" class="craft-result-visual"></div>
@@ -579,7 +545,6 @@
 
     </div>
 
-    <!-- ================= PWA & SERVICE WORKER ================= -->
     <script>
         let deferredPrompt;
         let newWorker;
@@ -592,7 +557,6 @@
                         console.log('PWA Service Worker Aktif!');
                         reg.update();
 
-                        // Tampilkan tombol update jika ada worker yang sudah menunggu
                         if (reg.waiting) {
                             newWorker = reg.waiting;
                             const updateBtn = document.getElementById('pwaUpdateBtn');
@@ -653,7 +617,6 @@
         }
     </script>
 
-    <!-- ================= APPLICATION SCRIPTS ================= -->
     <script src="js/firebase-config.js"></script>
     <script src="js/db_stats.js"></script>
     <script src="js/db_tome.js"></script>
