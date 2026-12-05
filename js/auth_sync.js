@@ -1,4 +1,3 @@
-// ==================== AUTH WALL ====================
 let currentUser = null;
 let isDataLoaded = false; 
 let banListener = null;
