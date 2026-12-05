@@ -549,3 +549,138 @@ html {
 .craft-highlight {
     animation: craftPulse 0.8s ease-out;
 }
+
+/* Craft Result Modal */
+.craft-result-card {
+    max-width: 380px;
+    text-align: center;
+    padding: 28px 24px;
+    animation: craftModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes craftModalPop {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.craft-result-visual {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.craft-sprite-box {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.85);
+}
+
+.craft-sprite-box.is-success {
+    border: 2px solid rgba(16, 185, 129, 0.6);
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.3), inset 0 0 12px rgba(16, 185, 129, 0.15);
+}
+
+.craft-sprite-box.is-error {
+    border: 2px solid rgba(239, 68, 68, 0.55);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.25), inset 0 0 12px rgba(239, 68, 68, 0.12);
+}
+
+.craft-sprite-icon {
+    display: block;
+    width: 32px;
+    height: 32px;
+    background-image: url('../img/znachki.png');
+    background-repeat: no-repeat;
+    border-radius: 4px;
+    transform: scale(1.65);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.craft-sprite-box.is-error .craft-sprite-icon {
+    filter: grayscale(45%) brightness(0.85);
+}
+
+.craft-status-badge {
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    border: 3px solid var(--bg-card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.craft-status-badge.is-success { background: var(--success); }
+.craft-status-badge.is-error { background: var(--danger); }
+
+/* Fallback jika sprite tidak ditemukan */
+.craft-fallback-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.craft-fallback-icon.is-success {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--success);
+    border: 2px solid rgba(16, 185, 129, 0.4);
+}
+
+.craft-fallback-icon.is-error {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+    border: 2px solid rgba(239, 68, 68, 0.4);
+}
+
+#craftResultTitle {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+#craftResultTitle.is-success { color: var(--success); }
+#craftResultTitle.is-error { color: var(--danger); }
+
+.craft-result-msg {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin: 10px 0 22px;
+}
+
+.craft-result-msg strong {
+    color: #fbbf24;
+}
+
+.craft-result-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.craft-result-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+}
+
+.craft-result-btn.is-success { background: var(--success); }
+.craft-result-btn.is-error { background: var(--danger); }

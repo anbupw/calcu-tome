@@ -705,6 +705,59 @@ function filterBooks(query) {
     });
 }
 
+function showCraftResultModal(isSuccess, targetId, bookName) {
+    if (typeof hideTooltip === 'function') hideTooltip();
+
+    const modal = document.getElementById('craftResultModal');
+    const visualEl = document.getElementById('craftResultVisual');
+    const titleEl = document.getElementById('craftResultTitle');
+    const msgEl = document.getElementById('craftResultMessage');
+    const btnEl = document.getElementById('craftResultBtn');
+
+    if (!modal) return;
+
+    const stateClass = isSuccess ? 'is-success' : 'is-error';
+    const badgeSvg = isSuccess
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+
+    const iconStyle = (typeof getTomeIconStyle === 'function') ? getTomeIconStyle(targetId) : '';
+
+    visualEl.innerHTML = `
+        <div class="craft-sprite-box ${stateClass}">
+            <span class="craft-sprite-icon" style="${iconStyle}"></span>
+            <span class="craft-status-badge ${stateClass}">${badgeSvg}</span>
+        </div>`;
+
+    titleEl.className = stateClass;
+    btnEl.className = `craft-result-btn ${stateClass}`;
+
+    msgEl.textContent = '';
+    const bookStrong = document.createElement('strong');
+    bookStrong.textContent = `[${bookName}]`;
+
+    if (isSuccess) {
+        titleEl.textContent = 'CRAFTING SUKSES!';
+        msgEl.append(bookStrong, ' telah berhasil dirakit dan disimpan ke Inventory Anda.');
+        btnEl.textContent = 'Mantap!';
+    } else {
+        titleEl.textContent = 'CRAFTING GAGAL!';
+        msgEl.append('Material atau sub-tome di Inventory Anda belum cukup untuk merakit ', bookStrong, '.');
+        btnEl.textContent = 'Tutup';
+    }
+
+    modal.style.display = 'flex';
+}
+
+function closeCraftResultModal() {
+    const modal = document.getElementById('craftResultModal');
+    if (modal) modal.style.display = 'none';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeCraftResultModal();
+});
+
 function attemptCrafting(targetId) {
     if (!targetId) return;
 
@@ -790,7 +843,13 @@ function attemptCrafting(targetId) {
         processTree(rightTreeId);
         
         if (typeof confetti === 'function') {
-            confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 }, colors: ['#fbbf24', '#f59e0b', '#d97706'] });
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.5 },
+                colors: ['#fbbf24', '#f59e0b', '#d97706'],
+                zIndex: 3000
+            });
         }
         
         try {
@@ -802,10 +861,10 @@ function attemptCrafting(targetId) {
         }
         
         const bookName = (TOME_DB[targetId] && TOME_DB[targetId][4]) ? TOME_DB[targetId][4] : "Target Tome";
-        alert(`🎉 CRAFTING SUKSES!\n\n[${bookName}] telah berhasil dirakit dan disimpan ke Inventory Anda.`);
+        showCraftResultModal(true, targetId, bookName);
     } else {
         const bookName = (TOME_DB[targetId] && TOME_DB[targetId][4]) ? TOME_DB[targetId][4] : "Target Tome";
-        alert(`❌ CRAFTING GAGAL!\n\nMaterial atau sub-tome di Inventory Anda belum cukup untuk merakit [${bookName}].`);
+        showCraftResultModal(false, targetId, bookName);
     }
 }
 

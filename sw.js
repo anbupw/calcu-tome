@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calcu-tome-v04';
+const CACHE_NAME = 'calcu-tome-v05';
 
 const assetsToCache = [
   './',
@@ -18,7 +18,6 @@ const assetsToCache = [
   './js/script.js'
 ];
 
-// 1. INSTALL: Ambil aset langsung dari server (lewati HTTP cache browser)
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -38,7 +37,6 @@ self.addEventListener('install', (e) => {
   );
 });
 
-// 2. ACTIVATE: Hapus cache versi lama dan langsung ambil alih halaman aktif
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => {
@@ -49,9 +47,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// 3. FETCH: Network-First untuk kode (HTML/CSS/JS), Cache-First untuk gambar
 self.addEventListener('fetch', (e) => {
-  // Hanya tangani GET request dari domain sendiri (abaikan Firebase/CDN luar)
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) {
     return;
   }
@@ -59,7 +55,6 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   const isImage = /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i.test(url.pathname);
 
-  // A. Cache-First untuk gambar/ikon agar tampilan tetap ringan
   if (isImage) {
     e.respondWith(
       caches.match(e.request).then((cachedResponse) => {
@@ -77,11 +72,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // B. Network-First untuk HTML, CSS, JS, dan JSON agar hasil deploy langsung tampil
   e.respondWith(
     fetch(e.request.url, { cache: 'no-cache' })
       .then((networkResponse) => {
-        // Tangani jika URL navigasi mengalami redirect (misal tanpa slash di akhir)
         if (e.request.mode === 'navigate' && networkResponse.redirected) {
           return Response.redirect(networkResponse.url, 302);
         }
@@ -95,7 +88,6 @@ self.addEventListener('fetch', (e) => {
         return networkResponse;
       })
       .catch(() => {
-        // Fallback ke cache lokal jika perangkat sedang offline
         return caches.match(e.request).then((cachedResponse) => {
           if (cachedResponse) return cachedResponse;
           if (e.request.mode === 'navigate') {

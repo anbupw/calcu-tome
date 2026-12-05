@@ -565,6 +565,16 @@
             </div>
         </div>
 
+        <!-- Modal Hasil Crafting -->
+        <div id="craftResultModal" class="modal-backdrop" style="display: none; z-index: 2005;" onclick="if(event.target===this) closeCraftResultModal()">
+            <div class="modal-content craft-result-card">
+                <div id="craftResultVisual" class="craft-result-visual"></div>
+                <h3 id="craftResultTitle"></h3>
+                <p id="craftResultMessage" class="craft-result-msg"></p>
+                <button id="craftResultBtn" class="craft-result-btn" onclick="closeCraftResultModal()">OK</button>
+            </div>
+        </div>
+
         <div id="floatingTooltip" class="floating-tooltip"></div>
 
     </div>
