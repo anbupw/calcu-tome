@@ -1,393 +1,656 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Simulator Crafting Tome for Game MMORPG Perfect World" />
-<title>Simulator Crafting Tome</title>
-<link rel="icon" type="image/x-icon" href="img/favicon.ico">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simulator Crafting Tome for Game MMORPG Perfect World" />
+    <title>Simulator Crafting Tome</title>
+    <link rel="icon" type="image/x-icon" href="img/favicon.ico">
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3b82f6">
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<meta name="mobile-web-app-capable" content="yes">
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="img/icon-192.png">
 
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="img/icon-192.png">
-	
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
 
-<link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Modern Inline SVG Utilities */
+        .ui-icon {
+            width: 1.15em;
+            height: 1.15em;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+        .ui-icon-accent {
+            color: var(--accent);
+        }
+        .ui-icon-amber {
+            color: #f59e0b;
+        }
+        .ui-icon-emerald {
+            color: #10b981;
+        }
+        .btn-flex {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .modal-title-flex {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
 
-<style>
-    @keyframes jalanKiri {
-        0% { transform: translateX(100%); }
-        100% { transform: translateX(-100%); }
-    }
-    .marquee-box {
-        overflow: hidden;
-        white-space: nowrap;
-        position: relative;
-        width: calc(100% - 30px); 
-    }
-    .marquee-content {
-        display: inline-block;
-        animation: jalanKiri 7s linear infinite; 
-    }
-    .marquee-content:hover {
-        animation-play-state: paused; 
-    }
+        /* Search Box with SVG Icon */
+        .search-input-wrap {
+            position: relative;
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+        .search-input-wrap .search-input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .search-input-wrap .search-box {
+            margin: 0;
+            padding-left: 38px;
+        }
 
-    .dynamic-banner {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        background: rgba(15, 23, 42, 0.85);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        color: #f59e0b;
-        padding: 12px 15px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        z-index: 9999;
-        box-sizing: border-box;
-        border-bottom: 1px solid rgba(245, 158, 11, 0.2);
-    }
-    .btn-close-banner {
-        position: absolute; right: 15px; top: 50%; transform: translateY(-50%); 
-        background: transparent; border: none; color: #9ca3af; font-size: 1.2rem; cursor: pointer; z-index: 10;
-    }
-
-    @media (max-width: 768px) {
+        /* Dynamic Announcement Banner */
+        @keyframes jalanKiri {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .marquee-box {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            width: calc(100% - 30px);
+        }
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: jalanKiri 7s linear infinite;
+        }
+        .marquee-content:hover {
+            animation-play-state: paused;
+        }
         .dynamic-banner {
-            position: relative !important;
-            width: 100% !important;
-            background: rgba(30, 41, 59, 0.7) !important;
-            border-radius: 12px !important;
-            margin-bottom: 15px !important;
-            border: 1px solid rgba(245, 158, 11, 0.2) !important;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #f59e0b;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            z-index: 9999;
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(245, 158, 11, 0.2);
         }
         .btn-close-banner {
-            display: none !important;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
         }
-        .dynamic-banner .marquee-box {
-            width: 100% !important;
+
+        @media (max-width: 768px) {
+            .dynamic-banner {
+                position: relative !important;
+                width: 100% !important;
+                background: rgba(30, 41, 59, 0.7) !important;
+                border-radius: 12px !important;
+                margin-bottom: 15px !important;
+                border: 1px solid rgba(245, 158, 11, 0.2) !important;
+            }
+            .btn-close-banner {
+                display: none !important;
+            }
+            .dynamic-banner .marquee-box {
+                width: 100% !important;
+            }
         }
-    }
-</style>
+    </style>
 </head>
 <body>
 
-<div id="loginOverlay" class="login-overlay" style="display: none;">
-	<div class="login-card">
-		<div class="login-logo"><i class="fas fa-book-bookmark"></i></div>
-		<h2>Simulator Crafting Tome</h2>
-		<p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Perfect World Classic</p>
-		<div class="login-divider"></div>
-		<p class="login-desc">Selamat datang! Silakan masuk dengan akun Google Anda untuk mengakses seluruh fitur Simulator dan sinkronisasi data cloud secara otomatis.</p>
-		<button class="btn-google-login" onclick="loginGoogle()">
-			<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="18px" height="18px" viewBox="0 0 48 48" style="display:block;">
-			  <g>
-				<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-				<path fill="#4285F4" d="M46.5 24c0-1.55-.15-3.24-.47-4.77H24v9.03h12.75c-.55 2.87-2.18 5.31-4.62 6.95l7.2 5.58C43.55 36.5 46.5 31 46.5 24z"></path>
-				<path fill="#FBBC05" d="M10.54 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.98-6.19z"></path>
-				<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.2-5.58c-2.11 1.41-4.8 2.27-8.69 2.27-6.26 0-11.57-4.22-13.46-10.42l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-			  </g>
-			</svg>
-			<span>Masuk dengan Google</span>
-		</button>
-	</div>
-</div>
+    <!-- ================= LOGIN OVERLAY ================= -->
+    <div id="loginOverlay" class="login-overlay" style="display: none;">
+        <div class="login-card">
+            <div class="login-logo">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    <path d="m14 2v7l-2.5-1.5L9 9V2"/>
+                </svg>
+            </div>
+            <h2>Simulator Crafting Tome</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Perfect World Classic</p>
+            <div class="login-divider"></div>
+            <p class="login-desc">Selamat datang! Silakan masuk dengan akun Google Anda untuk mengakses seluruh fitur Simulator dan sinkronisasi data cloud secara otomatis.</p>
+            <button class="btn-google-login" onclick="loginGoogle()">
+                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48" style="display: block;" aria-hidden="true">
+                    <g>
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                        <path fill="#4285F4" d="M46.5 24c0-1.55-.15-3.24-.47-4.77H24v9.03h12.75c-.55 2.87-2.18 5.31-4.62 6.95l7.2 5.58C43.55 36.5 46.5 31 46.5 24z"></path>
+                        <path fill="#FBBC05" d="M10.54 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.98-6.19z"></path>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.2-5.58c-2.11 1.41-4.8 2.27-8.69 2.27-6.26 0-11.57-4.22-13.46-10.42l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                    </g>
+                </svg>
+                <span>Masuk dengan Google</span>
+            </button>
+        </div>
+    </div>
 
-<div id="appContent" style="display: none;">
+    <!-- ================= MAIN APPLICATION ================= -->
+    <div id="appContent" style="display: none;">
 
-	<div class="mobile-navbar">
-		<a href="#cardTarget" class="nav-item"><i class="fas fa-book"></i><span data-i18n="navTarget">Target</span></a>
-		<a href="#cardCraft" class="nav-item"><i class="fas fa-list-ol"></i><span data-i18n="navCraft">Craft</span></a>
-		<!--<a href="#cardInventory" class="nav-item"><i class="fas fa-box"></i><span data-i18n="navInv">Inv</span></a> -->
-		<a href="#cardCost" class="nav-item"><i class="fas fa-coins"></i><span data-i18n="navCost">Biaya</span></a>
-		<a href="#cardChat" class="nav-item"><i class="fas fa-comments"></i><span data-i18n="navChat">Chat</span></a>
-	</div>
-	<div class="container">
-		
-		<div class="main-column">
-            
-            <div id="globalBanner" class="dynamic-banner" style="display: none;">
-                <div class="marquee-box">
-                    <div class="marquee-content">
-                        📢 <span id="bannerText">Memuat pengumuman...</span>
+        <!-- Mobile Quick Navbar -->
+        <div class="mobile-navbar">
+            <a href="#cardTarget" class="nav-item">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+                <span data-i18n="navTarget">Target</span>
+            </a>
+            <a href="#cardCraft" class="nav-item">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    <path d="M12 11h4"/><path d="M12 16h4"/>
+                    <path d="M8 11h.01"/><path d="M8 16h.01"/>
+                </svg>
+                <span data-i18n="navCraft">Craft</span>
+            </a>
+            <!--
+            <a href="#cardInventory" class="nav-item">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                    <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+                </svg>
+                <span data-i18n="navInv">Inv</span>
+            </a>
+            -->
+            <a href="#cardCost" class="nav-item">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6"/>
+                    <path d="M18.09 10.37A6 6 0 1 1 10.34 18"/>
+                    <path d="M7 6h1v4"/>
+                    <path d="m16.71 13.88.7.71-2.82 2.82"/>
+                </svg>
+                <span data-i18n="navCost">Biaya</span>
+            </a>
+            <a href="#cardChat" class="nav-item">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span data-i18n="navChat">Chat</span>
+            </a>
+        </div>
+
+        <div class="container">
+
+            <!-- ========== LEFT COLUMN ========== -->
+            <div class="main-column">
+
+                <!-- Global Banner -->
+                <div id="globalBanner" class="dynamic-banner" style="display: none;">
+                    <div class="marquee-box">
+                        <div class="marquee-content">
+                            <svg class="ui-icon ui-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m3 11 18-5v12L3 14v-3z"/>
+                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                            </svg>
+                            <span id="bannerText">Memuat pengumuman...</span>
+                        </div>
                     </div>
+                    <button class="btn-close-banner" onclick="document.getElementById('globalBanner').style.display='none'" aria-label="Tutup pengumuman">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                        </svg>
+                    </button>
                 </div>
-                <button class="btn-close-banner" onclick="document.getElementById('globalBanner').style.display='none'">
-                    <i class="fas fa-times"></i>
-                </button>
+
+                <!-- Card: Target Pembuatan Tome -->
+                <div class="calc-card" id="cardTarget">
+                    <h1>
+                        <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <span data-i18n="btnTarget">Target Pembuatan Tome</span>
+                    </h1>
+                    <div class="podzagolovok" id="nazvaniye">Arahkan kursor ke ikon untuk melihat nama buku.</div>
+                    <div class="search-input-wrap">
+                        <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                        <input type="text" id="bookSearch" class="search-box" data-i18n="searchPlaceholder" placeholder="Cari nama buku target..." oninput="filterBooks(this.value)">
+                    </div>
+                    <div id="vyborDiv" class="branch"></div>
+                </div>
+
+                <!-- Card: Inventory -->
+                <div class="calc-card" id="cardInventory">
+                    <h2>
+                        <svg class="ui-icon ui-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m7.5 4.27 9 5.15"/>
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                            <path d="m3.3 7 8.7 5 8.7-5"/>
+                            <path d="M12 22V12"/>
+                        </svg>
+                        <span data-i18n="title4">Inventory</span>
+                    </h2>
+                    <div class="podzagolovok" id="nazvaniye_vychet" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <span data-i18n="desc4" style="flex: 1; min-width: 180px;">Item ini secara otomatis akan mengurangi total kebutuhan</span>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn-success btn-flex" style="background: #8b5cf6; box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.3);" onclick="openReverseCalcModal()">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                                    <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                                    <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="m16 16-1.9-1.9"/>
+                                </svg>
+                                <span data-i18n="btnReverse">Analisis Potensi</span>
+                            </button>
+                            <button class="btn-success btn-flex" onclick="openInventoryModal()">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M8 12h8"/><path d="M12 8v8"/>
+                                </svg>
+                                <span data-i18n="btnAddItem">Tambah Item</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="deductionsList" class="branch"></div>
+                </div>
+
             </div>
 
-			<div class="calc-card" id="cardTarget">
-				<h1 data-i18n="btnTarget">📚 Target Pembuatan Tome</h1>
-				<div class="podzagolovok" id="nazvaniye">Arahkan kursor ke ikon untuk melihat nama buku.</div>
-				<input type="text" id="bookSearch" class="search-box" data-i18n="searchPlaceholder" placeholder="🔍 Cari nama buku target..." oninput="filterBooks(this.value)">
-				<div id="vyborDiv" class="branch"></div>
-			</div>
-			
-			<div class="calc-card" id="cardInventory">
-				<h2 data-i18n="title4">📦 Inventory</h2>
-				<div class="podzagolovok" id="nazvaniye_vychet" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-					<span data-i18n="desc4" style="flex:1; min-width: 180px;">Item ini secara otomatis akan mengurangi total kebutuhan</span>
-					<div style="display:flex; gap:8px;">
-						<button class="btn-success" style="background:#8b5cf6; box-shadow:0 4px 6px -1px rgba(139,92,246,0.3);" onclick="openReverseCalcModal()"><span data-i18n="btnReverse">🔍 Analisis Potensi</span></button>
-						<button class="btn-success" onclick="openInventoryModal()"><span data-i18n="btnAddItem">➕ Tambah Item</span></button>
-					</div>
-				</div>
-				<div id="deductionsList" class="branch"></div>
-			</div>
-		</div>
+            <!-- ========== RIGHT COLUMN ========== -->
+            <div class="main-column">
 
-		<div class="main-column">
-			<div class="calc-card" id="cardCraft">
-				<h2 data-i18n="title2">📋 Rincian Crafting Tome</h2>
-				<div class="podzagolovok" style="gap: 8px;">
-					<input type="number" id="mnojitel" value="1" min="1" max="99" oninput="sanitizeMultiplier(this)">
-					<button class="btn-calc" data-i18n="btnCalc" onclick="processTree(rightTreeId)">Hitung Kuantitas</button>
-					
-					<button class="btn-icon" onclick="copyShoppingList()" data-i18n-title="btnCopy" title="Salin Daftar Belanja"><i class="fas fa-clipboard"></i></button>
-					<button class="btn-icon" id="btnCompact" onclick="toggleCompactMode()" data-i18n-title="btnCompact" title="Toggle Mode Ringkas"><i class="fas fa-eye"></i></button>
-					<button class="btn-icon" id="btnFavorite" onclick="saveFavorite()" data-i18n-title="btnFav" title="Simpan sebagai Favorit"><i class="far fa-star"></i></button>
-					<button class="btn-icon" onclick="loadFavorite()" data-i18n-title="btnLoadFav" title="Muat Favorit Tersimpan"><i class="fas fa-folder-open"></i></button>
-				</div>
-				
-				<div class="progress-container">
-					<div class="progress-text">
-						<span data-i18n="progText">Progres Pengumpulan:</span>
-						<span id="progressPercentText">0%</span>
-					</div>
-					<div class="progress-bar-bg">
-						<div id="progressBar" class="progress-bar"></div>
-					</div>
-				</div>
-				
-				<div id="rightTree" class="branch"></div>
-			</div>
-			
-			<div class="calc-card" id="cardCost">
-				<h2 data-i18n="title3">💰 Estimasi Biaya Pasar</h2>
-				<p class="podzagolovok" data-i18n="desc3">Masukkan harga pasar per item untuk mengestimasi Gold yang dibutuhkan.</p>
-				
-				<div class="cost-input-group">
-					<label><span style="background-position:32px -32px;"></span> Token of Luck:</label>
-					<input type="number" id="price10" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
-				</div>
-				<div class="cost-input-group">
-					<label><span style="background-position:64px 0px;"></span> Tome Fragment:</label>
-					<input type="number" id="price11" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
-				</div>
-				<div class="cost-input-group">
-					<label><span style="background-position:32px 0px;"></span> Tome Page:</label>
-					<input type="number" id="price12" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
-				</div>
-				
-				<div class="total-cost-box">
-					<div class="total-cost-label" data-i18n="totalCostLabel">Total Sisa Biaya:</div>
-					<div id="totalCostDisplay" class="total-cost-value">0 Gold</div>
-				</div>
-				<div class="calc-card" id="smartFarmingContainer" style="display:none; border-left: 4px solid var(--accent); margin-top: 20px;">
-					<h4 style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 1.1rem; color: var(--accent);">
-						<i class="fas fa-magic"></i> Smart Farming Optimizer
-					</h4>
-					
-					<ul id="farmingListUI" style="list-style: none; padding: 0; margin: 10px 0; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; color: var(--accent);"></ul>
-					
-					<ul id="farmingRecUI" style="list-style: none; padding: 0; margin: 5px 0; font-size: 0.85rem; color: var(--success); display: flex; flex-direction: column; gap: 6px;"></ul>
-				</div>
-			</div>
-			
-			<div class="calc-card" id="cardChat" style="margin-top: 20px;">
-				<h2 style="display: flex; align-items: center; gap: 10px;">
-					<i class="fas fa-comments" style="color: var(--accent);"></i>
-					<span data-i18n="chatTitle"> Chat Global</span>
-				</h2>
-				<div class="podzagolovok" data-i18n="chatDesc">Tempat berkumpul dan mengobrol semua Player secara real-time!</div>
-				
-				<div id="chatMessages" class="chat-messages-area" style="max-height: 280px; overflow-y: auto; margin: 15px 0; background: rgba(0,0,0,0.25); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 12px;">
-					<div style="color: var(--text-muted); text-align: center; padding: 20px; font-style: italic;">Memuat obrolan guild...</div>
-				</div>
-				
-				<div class="chat-input-group" style="display: flex; gap: 8px; align-items: center; position: relative; margin-top: 5px;">
-    
-					<button class="btn-calc" id="btnEmojiToggle" onclick="toggleEmojiPicker()" style="width: auto; padding: 0 12px; height: 42px; margin: 0; border-radius: 8px; background: var(--bg-card-hover); border: 1px solid var(--border-color); color: #fbbf24;">
-						<i class="fas fa-smile"></i>
-					</button>
+                <!-- Card: Rincian Crafting Tome -->
+                <div class="calc-card" id="cardCraft">
+                    <h2>
+                        <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                            <path d="M12 11h4"/><path d="M12 16h4"/>
+                            <path d="M8 11h.01"/><path d="M8 16h.01"/>
+                        </svg>
+                        <span data-i18n="title2">Rincian Crafting Tome</span>
+                    </h2>
+                    <div class="podzagolovok" style="gap: 8px;">
+                        <input type="number" id="mnojitel" value="1" min="1" max="99" oninput="sanitizeMultiplier(this)">
+                        <button class="btn-calc" data-i18n="btnCalc" onclick="processTree(rightTreeId)">Hitung Kuantitas</button>
 
-					<div id="emojiPickerPanel" style="display: none; position: absolute; bottom: 50px; left: 0; background: var(--bg-card); border: 1px solid var(--border-color); padding: 10px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); z-index: 100; width: 220px; flex-wrap: wrap; gap: 8px;">
-						<span class="chat-emoji" onclick="insertEmoji('😊')">😊</span>
-						<span class="chat-emoji" onclick="insertEmoji('😂')">😂</span>
-						<span class="chat-emoji" onclick="insertEmoji('😭')">😭</span>
-						<span class="chat-emoji" onclick="insertEmoji('😡')">😡</span>
-						<span class="chat-emoji" onclick="insertEmoji('👍')">👍</span>
-						<span class="chat-emoji" onclick="insertEmoji('🙏')">🙏</span>
-						<span class="chat-emoji" onclick="insertEmoji('🎉')">🎉</span>
-						<span class="chat-emoji" onclick="insertEmoji('🔥')">🔥</span>
-						<span class="chat-emoji" onclick="insertEmoji('💰')">💰</span>
-						<span class="chat-emoji" onclick="insertEmoji('📚')">📚</span>
-						<span class="chat-emoji" onclick="insertEmoji('🎮')">🎮</span>
-						<span class="chat-emoji" onclick="insertEmoji('🚀')">🚀</span>
-					</div>
+                        <button class="btn-icon" onclick="copyShoppingList()" data-i18n-title="btnCopy" title="Salin Daftar Belanja">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                            </svg>
+                        </button>
+                        <button class="btn-icon" id="btnCompact" onclick="toggleCompactMode()" data-i18n-title="btnCompact" title="Toggle Mode Ringkas">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" id="btnFavorite" onclick="saveFavorite()" data-i18n-title="btnFav" title="Simpan sebagai Favorit">
+                            <i class="far fa-star"></i>
+                        </button>
+                        <button class="btn-icon" onclick="loadFavorite()" data-i18n-title="btnLoadFav" title="Muat Favorit Tersimpan">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    </div>
 
-					<input type="text" id="chatInputField" class="search-box" style="margin: 0; flex: 1;" data-i18n="chatPlaceholder" placeholder="Ketik pesan di sini..." onkeydown="if(event.key === 'Enter') sendGlobalChat()">
-					
-					<button class="btn-calc" id="btnSendChat" onclick="sendGlobalChat()" style="width: auto; padding: 0 16px; height: 42px; margin: 0; border-radius: 8px;">
-						<i class="fas fa-paper-plane"></i>
-					</button>
-				</div>
-			</div>
-			
-		</div>
-		
-	</div>
+                    <div class="progress-container">
+                        <div class="progress-text">
+                            <span data-i18n="progText">Progres Pengumpulan:</span>
+                            <span id="progressPercentText">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="progressBar" class="progress-bar"></div>
+                        </div>
+                    </div>
 
-	<footer class="footer">
-		<div class="footer-text" data-i18n="footerText">
-			Simulator Crafting Tome &copy; 2026 | Dibuat oleh <strong>Anbupw</strong>
-		</div>
-		<div class="social-icons">
-			<a href="#" target="_blank" title="Telegram"><i class="fab fa-telegram"></i></a>
-			<a href="#" target="_blank" title="Discord"><i class="fab fa-discord"></i></a>
-			<a href="#" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
-			<a href="#" target="_blank" title="Website"><i class="fas fa-globe"></i></a>
-		</div>
-	</footer>
+                    <div id="rightTree" class="branch"></div>
+                </div>
 
-	<button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleMenu()" title="Pengaturan"><i class="fas fa-gear"></i></button>
+                <!-- Card: Estimasi Biaya Pasar -->
+                <div class="calc-card" id="cardCost">
+                    <h2>
+                        <svg class="ui-icon ui-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6"/>
+                            <path d="M18.09 10.37A6 6 0 1 1 10.34 18"/>
+                            <path d="M7 6h1v4"/>
+                            <path d="m16.71 13.88.7.71-2.82 2.82"/>
+                        </svg>
+                        <span data-i18n="title3">Estimasi Biaya Pasar</span>
+                    </h2>
+                    <p class="podzagolovok" data-i18n="desc3">Masukkan harga pasar per item untuk mengestimasi Gold yang dibutuhkan.</p>
 
-	<div class="vybor" id="mainMenuPanel" style="display:none;">
-		<div id="userAccountSection" style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); text-align: center; display:flex; flex-direction:column; align-items:center; gap:8px;"></div>
-		
-		<div class="panel-actions" style="display: flex; flex-direction: column; gap: 8px;">
-			<button class="btn-purple" onclick="toggleLanguage()" id="langBtn">🌐 Switch to English</button>
-			
-			<button id="pwaInstallBtn" style="display: none; background: #10b981; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; align-items: center; justify-content: center; gap: 8px;">
-				<i class="fas fa-download"></i> <span data-i18n="pwaInstall">Install App</span>
-			</button>
+                    <div class="cost-input-group">
+                        <label><span style="background-position: 32px -32px;"></span> Token of Luck:</label>
+                        <input type="number" id="price10" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
+                    </div>
+                    <div class="cost-input-group">
+                        <label><span style="background-position: 64px 0px;"></span> Tome Fragment:</label>
+                        <input type="number" id="price11" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
+                    </div>
+                    <div class="cost-input-group">
+                        <label><span style="background-position: 32px 0px;"></span> Tome Page:</label>
+                        <input type="number" id="price12" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
+                    </div>
 
-			<button id="pwaUpdateBtn" style="display: none; background: #3b82f6; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; align-items: center; justify-content: center; gap: 8px;">
-				<i class="fas fa-sync-alt"></i> <span data-i18n="pwaUpdate">Update Tersedia!</span>
-			</button>
-			
-			<button class="btn-danger" onclick="resetCalculator()">
-				<span data-i18n="btnReset">🔄 Reset Simulator</span>
-			</button>
-		</div>
-	</div>
+                    <div class="total-cost-box">
+                        <div class="total-cost-label" data-i18n="totalCostLabel">Total Sisa Biaya:</div>
+                        <div id="totalCostDisplay" class="total-cost-value">0 Gold</div>
+                    </div>
 
-	<div id="customModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) closeModal()">
-		<div class="modal-content">
-			<h3 id="modalTitle" data-i18n="modalTitleAdd">Simpan ke Inventaris</h3>
-			<p data-i18n="modalDesc">Berapa banyak item yang Anda inginkan?</p>
-			<input type="number" id="modalInput" value="1" min="1" max="999" oninput="sanitizeMultiplier(this)">
-			<div class="modal-buttons">
-				<button class="modal-btn-confirm" onclick="confirmModal()">OK</button>
-				<button class="modal-btn-cancel" onclick="closeModal()">Batal</button>
-			</div>
-		</div>
-	</div>
+                    <div class="calc-card" id="smartFarmingContainer" style="display: none; border-left: 4px solid var(--accent); margin-top: 20px;">
+                        <h4 style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 1.1rem; color: var(--accent);">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                <path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>
+                            </svg>
+                            <span>Smart Farming Optimizer</span>
+                        </h4>
+                        <ul id="farmingListUI" style="list-style: none; padding: 0; margin: 10px 0; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; color: var(--accent);"></ul>
+                        <ul id="farmingRecUI" style="list-style: none; padding: 0; margin: 5px 0; font-size: 0.85rem; color: var(--success); display: flex; flex-direction: column; gap: 6px;"></ul>
+                    </div>
+                </div>
 
-	<div id="inventoryModal" class="modal-backdrop" style="display:none; z-index: 2000;" onclick="if(event.target===this) closeInventoryModal()">
-		<div class="modal-content" style="max-width: 550px; max-height: 85vh; overflow-y: auto;">
-			<h3 data-i18n="modalInvTitle">Menambahkan Item</h3>
-			<input type="text" id="invSearch" class="search-box" data-i18n="invSearchPlaceholder" placeholder="🔍 Cari nama tome/bahan..." onkeyup="filterInventorySearch(this.value)">
-			<div id="invItemList" class="branch" style="max-height: 250px; overflow-y: auto; margin: 15px 0; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);"></div>
-			<button class="modal-btn-cancel" style="width: 100%; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none;" onclick="closeInventoryModal()" data-i18n="btnCloseWindow">Tutup Jendela</button>
-		</div>
-	</div>
+                <!-- Card: Chat Global -->
+                <div class="calc-card" id="cardChat" style="margin-top: 20px;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;">
+                        <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2z"/>
+                            <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>
+                        </svg>
+                        <span data-i18n="chatTitle">Chat Global</span>
+                    </h2>
+                    <div class="podzagolovok" data-i18n="chatDesc">Tempat berkumpul dan mengobrol semua Player secara real-time!</div>
 
-	<div id="reverseCalcModal" class="modal-backdrop" style="display:none; z-index: 2001;" onclick="if(event.target===this) closeReverseCalcModal()">
-		<div class="modal-content" style="max-width: 450px; max-height:85vh; overflow-y:auto;">
-			<h3 data-i18n="modalRevTitle">🔍 Analisis Potensi Crafting</h3>
-			<p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:15px;" data-i18n="modalRevDesc">Sistem mendeteksi isi Inventory Anda dan menghitung Tome terbaik yang bisa dibuat.</p>
-			<div id="reverseCalcResults" style="margin-bottom: 15px;"></div>
-			<button class="modal-btn-cancel" style="width:100%; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer; border:none;" onclick="closeReverseCalcModal()" data-i18n="btnCloseWindow">Tutup Jendela</button>
-		</div>
-	</div>
+                    <div id="chatMessages" class="chat-messages-area" style="max-height: 280px; overflow-y: auto; margin: 15px 0; background: rgba(0, 0, 0, 0.25); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 12px;">
+                        <div style="color: var(--text-muted); text-align: center; padding: 20px; font-style: italic;">Memuat obrolan guild...</div>
+                    </div>
 
-	<div id="floatingTooltip" class="floating-tooltip"></div>
+                    <div class="chat-input-group" style="display: flex; gap: 8px; align-items: center; position: relative; margin-top: 5px;">
+                        <button class="btn-calc btn-flex" id="btnEmojiToggle" onclick="toggleEmojiPicker()" style="width: auto; padding: 0 12px; height: 42px; margin: 0; border-radius: 8px; background: var(--bg-card-hover); border: 1px solid var(--border-color); color: #fbbf24;" aria-label="Pilih Emoji">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                                <line x1="9" x2="9.01" y1="9" y2="9"/>
+                                <line x1="15" x2="15.01" y1="9" y2="9"/>
+                            </svg>
+                        </button>
 
-</div>
-	
-<script>
-    let deferredPrompt;
-	let newWorker;
+                        <div id="emojiPickerPanel" style="display: none; position: absolute; bottom: 50px; left: 0; background: var(--bg-card); border: 1px solid var(--border-color); padding: 10px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); z-index: 100; width: 220px; flex-wrap: wrap; gap: 8px;">
+                            <span class="chat-emoji" onclick="insertEmoji('😊')">😊</span>
+                            <span class="chat-emoji" onclick="insertEmoji('😂')">😂</span>
+                            <span class="chat-emoji" onclick="insertEmoji('😭')">😭</span>
+                            <span class="chat-emoji" onclick="insertEmoji('😡')">😡</span>
+                            <span class="chat-emoji" onclick="insertEmoji('👍')">👍</span>
+                            <span class="chat-emoji" onclick="insertEmoji('🙏')">🙏</span>
+                            <span class="chat-emoji" onclick="insertEmoji('🎉')">🎉</span>
+                            <span class="chat-emoji" onclick="insertEmoji('🔥')">🔥</span>
+                            <span class="chat-emoji" onclick="insertEmoji('💰')">💰</span>
+                            <span class="chat-emoji" onclick="insertEmoji('📚')">📚</span>
+                            <span class="chat-emoji" onclick="insertEmoji('🎮')">🎮</span>
+                            <span class="chat-emoji" onclick="insertEmoji('🚀')">🚀</span>
+                        </div>
 
-	if ('serviceWorker' in navigator) {
-		window.addEventListener('load', () => {
-			navigator.serviceWorker.register('./sw.js')
-				.then(reg => {
-					console.log('PWA Service Worker Aktif!');
+                        <input type="text" id="chatInputField" class="search-box" style="margin: 0; flex: 1;" data-i18n="chatPlaceholder" placeholder="Ketik pesan di sini..." onkeydown="if(event.key === 'Enter') sendGlobalChat()">
 
-					reg.addEventListener('updatefound', () => {
-						newWorker = reg.installing;
-						newWorker.addEventListener('statechange', () => {
-							if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-								const updateBtn = document.getElementById('pwaUpdateBtn');
-								if (updateBtn) updateBtn.style.display = 'block';
-							}
-						});
-					});
-				})
-				.catch(err => console.error('Gagal registrasi SW:', err));
-		});
+                        <button class="btn-calc btn-flex" id="btnSendChat" onclick="sendGlobalChat()" style="width: auto; padding: 0 16px; height: 42px; margin: 0; border-radius: 8px;" aria-label="Kirim Pesan">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m22 2-7 20-4-9-9-4Z"/>
+                                <path d="M22 2 11 13"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
 
-		window.addEventListener('beforeinstallprompt', (e) => {
-			e.preventDefault();
-			deferredPrompt = e;
-			
-			const installBtn = document.getElementById('pwaInstallBtn');
-			if (installBtn) installBtn.style.display = 'block';
-		});
+            </div>
+        </div>
 
-		document.getElementById('pwaInstallBtn')?.addEventListener('click', async () => {
-			if (deferredPrompt) {
-				deferredPrompt.prompt();
-				const { outcome } = await deferredPrompt.userChoice;
-				if (outcome === 'accepted') {
-					console.log('User menyetujui instalasi PWA');
-				}
-				deferredPrompt = null;
-				document.getElementById('pwaInstallBtn').style.display = 'none';
-			}
-		});
+        <!-- ================= FOOTER ================= -->
+        <footer class="footer">
+            <div class="footer-text" data-i18n="footerText">
+                Simulator Crafting Tome &copy; 2026 | Dibuat oleh <strong>Anbupw</strong>
+            </div>
+            <div class="social-icons">
+                <a href="#" target="_blank" title="Telegram"><i class="fab fa-telegram"></i></a>
+                <a href="#" target="_blank" title="Discord"><i class="fab fa-discord"></i></a>
+                <a href="#" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="#" target="_blank" title="Website"><i class="fas fa-globe"></i></a>
+            </div>
+        </footer>
 
-		window.addEventListener('appinstalled', () => {
-			console.log('Kalkulator Tome Berhasil Diinstal!');
-			const installBtn = document.getElementById('pwaInstallBtn');
-			if (installBtn) installBtn.style.display = 'none';
-		});
+        <!-- ================= FLOATING SETTINGS MENU ================= -->
+        <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleMenu()" title="Pengaturan">
+            <i class="fas fa-gear"></i>
+        </button>
 
-		document.getElementById('pwaUpdateBtn')?.addEventListener('click', () => {
-			if (newWorker) {
-				newWorker.postMessage({ action: 'skipWaiting' });
-			}
-		});
+        <div class="vybor" id="mainMenuPanel" style="display: none;">
+            <div id="userAccountSection" style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;"></div>
 
-		navigator.serviceWorker.addEventListener('controllerchange', () => {
-			window.location.reload();
-		});
-	}
-</script>
-<script src="js/firebase-config.js"></script>
-<script src="js/db_stats.js"></script>
-<script src="js/db_tome.js"></script>
-<script src="js/lang.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/chat.js"></script>
-<script src="js/auth_sync.js"></script>
-<script src="js/script.js" defer></script>
+            <div class="panel-actions" style="display: flex; flex-direction: column; gap: 8px;">
+                <button class="btn-purple" onclick="toggleLanguage()" id="langBtn">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                        <path d="M2 12h20"/>
+                    </svg>
+                    <span>Switch to English</span>
+                </button>
+
+                <button id="pwaInstallBtn" style="display: none; background: #10b981; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; align-items: center; justify-content: center; gap: 8px;">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                    <span data-i18n="pwaInstall">Install App</span>
+                </button>
+
+                <button id="pwaUpdateBtn" style="display: none; background: #3b82f6; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; align-items: center; justify-content: center; gap: 8px;">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 16h5v5"/>
+                    </svg>
+                    <span data-i18n="pwaUpdate">Update Tersedia!</span>
+                </button>
+
+                <button class="btn-danger" onclick="resetCalculator()">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    <span data-i18n="btnReset">Reset Simulator</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= MODALS ================= -->
+        <div id="customModal" class="modal-backdrop" style="display: none;" onclick="if(event.target===this) closeModal()">
+            <div class="modal-content">
+                <h3 id="modalTitle" data-i18n="modalTitleAdd">Simpan ke Inventaris</h3>
+                <p data-i18n="modalDesc">Berapa banyak item yang Anda inginkan?</p>
+                <input type="number" id="modalInput" value="1" min="1" max="999" oninput="sanitizeMultiplier(this)">
+                <div class="modal-buttons">
+                    <button class="modal-btn-confirm" onclick="confirmModal()">OK</button>
+                    <button class="modal-btn-cancel" onclick="closeModal()">Batal</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="inventoryModal" class="modal-backdrop" style="display: none; z-index: 2000;" onclick="if(event.target===this) closeInventoryModal()">
+            <div class="modal-content" style="max-width: 550px; max-height: 85vh; overflow-y: auto;">
+                <h3 class="modal-title-flex">
+                    <svg class="ui-icon ui-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M8 12h8"/><path d="M12 8v8"/>
+                    </svg>
+                    <span data-i18n="modalInvTitle">Menambahkan Item</span>
+                </h3>
+                <div class="search-input-wrap">
+                    <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input type="text" id="invSearch" class="search-box" data-i18n="invSearchPlaceholder" placeholder="Cari nama tome/bahan..." onkeyup="filterInventorySearch(this.value)">
+                </div>
+                <div id="invItemList" class="branch" style="max-height: 250px; overflow-y: auto; margin: 15px 0; background: rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);"></div>
+                <button class="modal-btn-cancel" style="width: 100%; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none;" onclick="closeInventoryModal()" data-i18n="btnCloseWindow">Tutup Jendela</button>
+            </div>
+        </div>
+
+        <div id="reverseCalcModal" class="modal-backdrop" style="display: none; z-index: 2001;" onclick="if(event.target===this) closeReverseCalcModal()">
+            <div class="modal-content" style="max-width: 450px; max-height: 85vh; overflow-y: auto;">
+                <h3 class="modal-title-flex">
+                    <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="m16 16-1.9-1.9"/>
+                    </svg>
+                    <span data-i18n="modalRevTitle">Analisis Potensi Crafting</span>
+                </h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px;" data-i18n="modalRevDesc">Sistem mendeteksi isi Inventory Anda dan menghitung Tome terbaik yang bisa dibuat.</p>
+                <div id="reverseCalcResults" style="margin-bottom: 15px;"></div>
+                <button class="modal-btn-cancel" style="width: 100%; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none;" onclick="closeReverseCalcModal()" data-i18n="btnCloseWindow">Tutup Jendela</button>
+            </div>
+        </div>
+
+        <div id="floatingTooltip" class="floating-tooltip"></div>
+
+    </div>
+
+    <!-- ================= PWA & SERVICE WORKER ================= -->
+    <script>
+        let deferredPrompt;
+        let newWorker;
+        let isRefreshing = false;
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                    .then((reg) => {
+                        console.log('PWA Service Worker Aktif!');
+                        reg.update();
+
+                        // Tampilkan tombol update jika ada worker yang sudah menunggu
+                        if (reg.waiting) {
+                            newWorker = reg.waiting;
+                            const updateBtn = document.getElementById('pwaUpdateBtn');
+                            if (updateBtn) updateBtn.style.display = 'flex';
+                        }
+
+                        reg.addEventListener('updatefound', () => {
+                            newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    const updateBtn = document.getElementById('pwaUpdateBtn');
+                                    if (updateBtn) updateBtn.style.display = 'flex';
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => console.error('Gagal registrasi SW:', err));
+            });
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+
+                const installBtn = document.getElementById('pwaInstallBtn');
+                if (installBtn) installBtn.style.display = 'flex';
+            });
+
+            document.getElementById('pwaInstallBtn')?.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        console.log('User menyetujui instalasi PWA');
+                    }
+                    deferredPrompt = null;
+                    const installBtn = document.getElementById('pwaInstallBtn');
+                    if (installBtn) installBtn.style.display = 'none';
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                console.log('Kalkulator Tome Berhasil Diinstal!');
+                const installBtn = document.getElementById('pwaInstallBtn');
+                if (installBtn) installBtn.style.display = 'none';
+            });
+
+            document.getElementById('pwaUpdateBtn')?.addEventListener('click', () => {
+                if (newWorker) {
+                    newWorker.postMessage({ action: 'skipWaiting' });
+                }
+            });
+
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (isRefreshing) return;
+                isRefreshing = true;
+                window.location.reload();
+            });
+        }
+    </script>
+
+    <!-- ================= APPLICATION SCRIPTS ================= -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/db_stats.js"></script>
+    <script src="js/db_tome.js"></script>
+    <script src="js/lang.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/auth_sync.js"></script>
+    <script src="js/script.js" defer></script>
 </body>
 </html>
