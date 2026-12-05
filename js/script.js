@@ -564,7 +564,60 @@ function processTree(id) {
     }
 }
 
-function selectTargetBook(id) { rightTreeId = id; processTree(rightTreeId); }
+let craftHighlightTimer = null;
+
+function scrollToCraftOnMobile() {
+    // Sesuai breakpoint .mobile-navbar di style_2.css (<= 768px)
+    if (window.innerWidth > 768) return;
+
+    const craftNavItem = document.querySelector('[data-i18n="navCraft"]')?.closest('.nav-item');
+    const craftHref = craftNavItem?.getAttribute('href');
+
+    // Prioritaskan elemen sesuai href navCraft, fallback ke card pembungkus #rightTree
+    const rightTree = document.getElementById('rightTree');
+    const targetSection =
+        (craftHref && craftHref.startsWith('#') ? document.querySelector(craftHref) : null) ||
+        rightTree?.closest('.calc-card') ||
+        rightTree;
+
+    if (!targetSection) return;
+
+    // Jeda singkat agar render pohon crafting & penutupan modal selesai dulu
+    setTimeout(() => {
+        targetSection.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+
+        // Pindahkan indikator .active di .mobile-navbar dari Target ke Crafting
+        if (craftNavItem) {
+            document.querySelectorAll('.mobile-navbar .nav-item').forEach((item) => {
+                item.classList.remove('active');
+            });
+            craftNavItem.classList.add('active');
+        }
+
+        // Jalankan animasi denyut .craft-highlight dari style_2.css
+        const targetCard = targetSection.classList.contains('calc-card')
+            ? targetSection
+            : targetSection.closest('.calc-card') || targetSection;
+
+        targetCard.classList.remove('craft-highlight');
+        void targetCard.offsetWidth; // reset animasi agar selalu berulang
+        targetCard.classList.add('craft-highlight');
+
+        clearTimeout(craftHighlightTimer);
+        craftHighlightTimer = setTimeout(() => {
+            targetCard.classList.remove('craft-highlight');
+        }, 850);
+    }, 120);
+}
+
+function selectTargetBook(id) {
+    rightTreeId = id;
+    processTree(rightTreeId);
+    scrollToCraftOnMobile();
+}
 
 function renderInventorySelection(query) {
     let html = '<ul style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">';
