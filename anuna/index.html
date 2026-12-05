@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Kalkulator Tome</title>
+    <link rel="icon" type="image/x-icon" href="img/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="admin-style.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+    <div id="loginSection" class="admin-card">
+        <h2>🔒 Login Admin Panel</h2>
+        <div class="form-group">
+            <label for="loginEmail">Email Admin:</label>
+            <input type="email" id="loginEmail" placeholder="Masukkan email admin...">
+        </div>
+        <div class="form-group">
+            <label for="loginPassword">Password:</label>
+            <input type="password" id="loginPassword" placeholder="Masukkan password...">
+        </div>
+        <button onclick="loginAdmin()">Masuk Dashboard</button>
+    </div>
+
+    <div id="adminSection" style="display: none;">
+        
+        <div class="admin-card" style="padding: 15px 25px; margin-bottom: 20px;">
+			<div class="user-info">
+				<span>Login sebagai: <strong id="adminEmailTxt" style="color:#3b82f6;">Admin</strong></span>
+				
+				<div style="display: inline-flex; gap: 8px; align-items: center; vertical-align: middle;">
+					<button onclick="window.location.href='https://anbupw.github.io/calcu-tome/'" style="background: #475569; color: white; border: none; padding: 6px 14px; font-size: 0.8rem; border-radius: 4px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 0.2s;" onmouseover="this.style.background='#334155'" onmouseout="this.style.background='#475569'">
+						<i class="fas fa-home"></i> Home
+					</button>
+					<button onclick="logoutAdmin()" class="btn-danger">Logout</button>
+				</div>
+			</div>
+		</div>
+
+        <div class="admin-card" style="padding: 20px; margin-bottom: 20px; border: 1px dashed #ef4444; background: rgba(239, 68, 68, 0.03); border-radius: 8px;">
+            <h3 style="color: #ef4444; margin-bottom: 5px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-tools"></i> Database Maintenance System
+            </h3>
+            <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 15px;">
+                Fitur pemeliharaan server untuk mengosongkan log obrolan dan data statistik yang menumpuk.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+				<button onclick="adminClearCollection('global_chats')" class="btn-danger" style="display: flex; justify-content: center; align-items: center; gap: 6px;">
+					<i class="fas fa-comment-slash"></i> Sapu Bersih Chat Global
+				</button>
+				
+				<button onclick="adminClearCollection('stats')" class="btn-warning" style="display: flex; justify-content: center; align-items: center; gap: 6px;">
+					<i class="fas fa-chart-pie"></i> Reset Statistik Pencarian
+				</button>
+			</div>
+        </div>
+		
+        <div class="admin-card">
+            <h2>📊 Statistik Global (Real-Time)</h2>
+            <div class="grid-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Total Pengguna Aktif</div>
+                    <div id="statUsers" class="stat-value text-blue">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Kalkulasi</div>
+                    <div id="statSimulations" class="stat-value text-green">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Tome Paling Populer</div>
+                    <div id="statTopTome" class="stat-value text-orange" style="font-size: 1.1rem;">Memuat...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h2>📢 Pengaturan Banner Global</h2>
+            <div class="form-group">
+                <label for="inputBannerAdmin">Teks Banner Pengumuman berjalan:</label>
+                <input type="text" id="inputBannerAdmin" placeholder="Contoh: 📢 Maintenance besok jam 08.00 WIB...">
+            </div>
+            <button onclick="saveAdminBanner()">🚀 Perbarui Teks Banner</button>
+        </div>
+
+        <div class="admin-card">
+            <h2>💰 Update Harga Pasar Global</h2>
+            <div class="form-group">
+                <label for="inputPagePriceAdmin">Harga Pasar Tome Page (Gold):</label>
+                <input type="number" id="inputPagePriceAdmin" placeholder="Contoh: 150000">
+            </div>
+            <div class="form-group">
+                <label for="inputFragPriceAdmin">Harga Pasar Tome Fragment (Gold):</label>
+                <input type="number" id="inputFragPriceAdmin" placeholder="Contoh: 50000">
+            </div>
+            <button class="btn-success" onclick="saveAdminPrices()">💾 Perbarui Harga Global</button>
+        </div>
+		
+        <div class="admin-card wide-card">
+            <h2 class="card-title">👥 Manajemen Pemain</h2>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>UID / Akun</th>
+                            <th style="width: 80px; text-align: center;">Status</th>
+                            <th style="width: 160px; text-align: center;">Aksi (GM)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="playerTableBody">
+                        <tr><td colspan="3" class="text-center">Memuat data pemain...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+		
+        <div class="admin-card wide-card">
+            <h2 class="card-title">💬 Live Moderasi Chat</h2>
+            <div id="adminChatStream" class="chat-stream-box">
+                <div class="text-center">Memuat aliran chat...</div>
+            </div>
+        </div>
+		
+        <div class="admin-card wide-card">
+            <h2 class="card-title split-title">
+				<span>🛠️ Tome Manager</span>
+				<div style="display: flex; gap: 8px;">
+					<button onclick="migrateStatsToFirebase()" class="btn-warning" style="padding: 8px 12px; font-size: 0.85rem; margin:0;">
+						🚀 Migrasi DB
+					</button>
+					<button onclick="openTomeModal('NEW')" class="btn-primary-small">
+						+ Tambah Buku Baru
+					</button>
+				</div>
+			</h2>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th>Nama Buku</th>
+                            <th style="width: 60px; text-align: center;">Level</th>
+                            <th style="width: 120px; text-align: center;">Aksi (Edit)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tomeTableBody">
+                        <tr><td colspan="4" class="text-center">Menunggu sinkronisasi Database Tome...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+	
+        <!-- 🔴 PERBAIKAN: Menambahkan id="godEyeTitle" pada tag h3 di bawah ini -->
+        <div id="godEyeModal" class="modal-backdrop" style="display: none;">
+            <div class="modal-content">
+                <h3 id="godEyeTitle" class="modal-title">🎒 Isi Tas Player</h3>
+                <div id="godEyeContent" class="modal-body">
+                    Memuat data...
+                </div>
+                <button class="btn-danger btn-full" onclick="document.getElementById('godEyeModal').style.display='none'">Tutup Jendela</button>
+            </div>
+        </div>
+
+        <div id="tomeModal" class="modal-backdrop" style="display: none;">
+            <div class="modal-content">
+                <h3 id="tomeModalTitle" class="modal-title text-blue">📘 Edit Buku Tome</h3>
+                <div class="form-container">
+                    <div class="flex-row">
+                        <div class="flex-1">
+                            <label>Tome ID</label>
+                            <input type="number" id="tomeEditId" readonly>
+                        </div>
+                        <div class="flex-1">
+                            <label>Game Item ID</label>
+                            <input type="number" id="tomeEditGameId">
+                        </div>
+                    </div>
+                    <div class="flex-row">
+                        <div class="flex-2">
+                            <label>Nama Buku</label>
+                            <input type="text" id="tomeEditName">
+                        </div>
+                        <div class="flex-1">
+                            <label>Icon (Opsional)</label>
+                            <input type="number" id="tomeEditIcon" placeholder="Auto" title="Isi dengan ID buku lain (misal 601) jika ingin copy iconnya.">
+                        </div>
+                    </div>
+                    <div class="recipe-box">
+                        <label>Resep / Bahan (Isi 0 jika Level 1)</label>
+                        <div class="flex-row sm-gap">
+                            <input type="number" id="tomeReq1" placeholder="Req 1">
+                            <input type="number" id="tomeReq2" placeholder="Req 2">
+                            <input type="number" id="tomeReq3" placeholder="Req 3">
+                        </div>
+                    </div>
+					
+					<div class="flex-row" style="margin-top: 10px;">
+                        <div class="flex-1">
+                            <label style="color:#94a3b8; font-size: 0.8rem; font-weight: bold;">📊 Statistik Buku (Pisahkan dengan tombol Enter)</label>
+                            <textarea id="tomeEditStats" rows="3" placeholder="Contoh:&#10;Max HP +100&#10;P.Atk +15" style="width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 6px; border-radius: 4px; font-size: 0.8rem; resize: vertical;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid #334155; margin-top: 5px;">
+                        <label style="color:#94a3b8; font-size: 0.8rem; font-weight: bold; display:block; margin-bottom:5px;">🔗 URL Custom Icon (Link GitHub Pages)</label>
+                        <input type="text" id="tomeEditIconUrl" placeholder="Contoh: https://anbupw.github.io/.../701.webp" style="width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 6px; border-radius: 4px; font-size: 0.8rem;">
+                    </div>
+                    
+                </div> <div class="flex-row">
+                    <button onclick="saveTomeData()" class="btn-success flex-1">💾 Simpan</button>
+                    <button onclick="document.getElementById('tomeModal').style.display='none'" class="btn-secondary flex-1">Batal</button>
+                </div>
+            </div>
+        </div>
+
+	
+    </div><script src="admin-script.js"></script>
+</body>
+</html>
