@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calcu-tome-v04';
+const CACHE_NAME = 'calcu-tome-v05';
 
 const assetsToCache = [
   './',
@@ -12,38 +12,61 @@ const assetsToCache = [
   './js/lang.js'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
+self.addEventListener('install', (e) => {
+  e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            return caches.delete(cache);
-          }
+        assetsToCache.map((url) => {
+          return cache.add(url).catch((err) => {
+            console.error(`PWA gagal menyimpan file ini ke cache (Kemungkinan 404/Salah Jalur): ${url}`, err);
+          });
         })
       );
+    }).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  if (!e.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
+  e.respondWith(
+    caches.match(e.request).then((cachedResponse) => {
+      
+      const fetchPromise = fetch(e.request).then((networkResponse) => {
+        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
+          return networkResponse;
+        }
+
+        const responseToCache = networkResponse.clone();
+
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(e.request, responseToCache);
+        });
+
+        return networkResponse;
+      }).catch(() => {
+        console.log("Mode Offline Aktif untuk asset: " + e.request.url);
+      });
+
+      return cachedResponse || fetchPromise;
     })
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
-  );
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.action === 'skipWaiting') {
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.action === 'skipWaiting') {
     self.skipWaiting();
   }
 });
