@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calcu-tome-v09';
+const CACHE_NAME = 'calcu-tome-v10';
 
 const assetsToCache = [
   './',
