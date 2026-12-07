@@ -748,3 +748,51 @@ html {
 
 .craft-result-btn.is-success { background: var(--success); }
 .craft-result-btn.is-error { background: var(--danger); }
+
+/* =========================================================
+   DESKTOP: Rapikan #rightTree (2 Kolom) agar Sejajar #cardTarget
+   ========================================================= */
+@media (min-width: 1025px) {
+    /* 1. Ubah daftar tier di Rincian Crafting menjadi 2 kolom sejajar */
+    #rightTree {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    /* 2. Setiap kotak Tome mengambil setengah lebar (jika jumlahnya ganjil, kotak terakhir otomatis melebar penuh) */
+    #rightTree > ul {
+        flex: 1 1 calc(50% - 6px);
+        min-width: 240px;
+        margin-bottom: 0;
+        padding: 12px 14px 18px 14px;
+        gap: 18px 16px;
+        align-content: flex-start;
+    }
+
+    /* Rapatkan jarak judul tier (Tome Lv. X) dengan baris ikon di bawahnya */
+    #rightTree > ul li:first-child {
+        padding-bottom: 6px;
+        margin-bottom: 0;
+    }
+
+    /* 3. Elemen selain ul (mis. panah/keterangan), #strelki, dan Bahan Dasar (#niz) tetap 1 baris penuh */
+    #rightTree > :not(ul),
+    #rightTree > #strelki,
+    #rightTree > #niz {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    #rightTree > #strelki {
+        text-align: center;
+        justify-content: center;
+        margin: -4px 0;
+    }
+
+    #rightTree > #niz {
+        padding: 14px 16px 22px 16px;
+        gap: 24px 28px;
+    }
+}
