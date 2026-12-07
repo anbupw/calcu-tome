@@ -101,28 +101,35 @@ function logoutGoogle() {
 
 function saveDataTrigger() {
     if (!isDataLoaded) return;
-    
-    let p10 = Math.max(0, parseInt(document.getElementById('price10').value) || 0); 
-    let p11 = Math.max(0, parseInt(document.getElementById('price11').value) || 0); 
-    let p12 = Math.max(0, parseInt(document.getElementById('price12').value) || 0); 
-    let m = Math.max(1, parseInt(document.getElementById('mnojitel').value) || 1);
-    
-    const compD = {}; 
-    deductions.forEach((val, idx) => { if (val > 0) compD[idx] = val; });
-    
-    let state = { 
-        r: rightTreeId,
-        m: m, 
-        d: compD,
-        p10: p10, 
-        p11: p11, 
-        p12: p12 
-    };
-    
-    try { localStorage.setItem('tomeCalculatorState', JSON.stringify(state)); } catch(e){}
-    
-    if (currentUser) {
 
+    const readCleanPrice = (id) => {
+        if (typeof getCleanPrice === 'function') return getCleanPrice(id);
+        const el = document.getElementById(id);
+        if (!el) return 0;
+        const rawDigits = String(el.value).replace(/\D/g, '');
+        return Math.max(0, parseInt(rawDigits, 10) || 0);
+    };
+
+    let p10 = readCleanPrice('price10');
+    let p11 = readCleanPrice('price11');
+    let p12 = readCleanPrice('price12');
+    let m = Math.max(1, parseInt(document.getElementById('mnojitel').value, 10) || 1);
+
+    const compD = {};
+    deductions.forEach((val, idx) => { if (val > 0) compD[idx] = val; });
+
+    let state = {
+        r: rightTreeId,
+        m: m,
+        d: compD,
+        p10: p10,
+        p11: p11,
+        p12: p12
+    };
+
+    try { localStorage.setItem('tomeCalculatorState', JSON.stringify(state)); } catch (e) {}
+
+    if (currentUser) {
         db.collection("users").doc(currentUser.uid).update({
             calculatorState: state,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -170,9 +177,11 @@ function loadFromCloud(uid) {
 function parseStateToUI(state) {
     if (!state) return;
 
-    if (document.getElementById('price10')) document.getElementById('price10').value = state.p10 || 0;
-    if (document.getElementById('price11')) document.getElementById('price11').value = state.p11 || 0;
-    if (document.getElementById('price12')) document.getElementById('price12').value = state.p12 || 0;
+    const formatPrice = (val) => Math.max(0, parseInt(val, 10) || 0).toLocaleString('id-ID');
+
+    if (document.getElementById('price10')) document.getElementById('price10').value = formatPrice(state.p10);
+    if (document.getElementById('price11')) document.getElementById('price11').value = formatPrice(state.p11);
+    if (document.getElementById('price12')) document.getElementById('price12').value = formatPrice(state.p12);
     if (document.getElementById('mnojitel')) document.getElementById('mnojitel').value = state.m || 1;
 
     if (state.r) {
@@ -184,10 +193,10 @@ function parseStateToUI(state) {
     for (let i = 0; i < deductions.length; i++) {
         deductions[i] = 0;
     }
-    
+
     if (state.d) {
         for (let idx in state.d) {
-            deductions[parseInt(idx)] = parseInt(state.d[idx]) || 0;
+            deductions[parseInt(idx, 10)] = parseInt(state.d[idx], 10) || 0;
         }
     }
 

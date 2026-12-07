@@ -181,10 +181,21 @@ function sanitizeMultiplier(input) {
 	if (val > 99) input.value = 99;
 }
 
+function getCleanPrice(elementId) {
+	const el = document.getElementById(elementId);
+	if (!el) return 0;
+	const rawDigits = String(el.value).replace(/\D/g, '');
+	return Math.max(0, parseInt(rawDigits, 10) || 0);
+}
+
 function sanitizePrice(input) {
-	let val = parseInt(input.value);
-	if (isNaN(val) || val < 0) input.value = 0;
-	if (val > 999999999) input.value = 999999999;
+	const rawDigits = String(input.value).replace(/\D/g, '');
+	let val = parseInt(rawDigits, 10);
+
+	if (isNaN(val) || val < 0) val = 0;
+	if (val > 999999999) val = 999999999;
+
+	input.value = val.toLocaleString('id-ID');
 }
 
 function getSpritePosition(id) {
@@ -336,11 +347,16 @@ function renderBookSelection() {
 }
 
 function updateCostAndProgress() {
-    let price10 = Math.max(0, parseInt(document.getElementById('price10').value) || 0);
-    let price11 = Math.max(0, parseInt(document.getElementById('price11').value) || 0);
-    let price12 = Math.max(0, parseInt(document.getElementById('price12').value) || 0);
-    let multiplier = Math.max(1, parseInt(document.getElementById('mnojitel').value) || 1);
-    saveDataTrigger();
+    let price10 = getCleanPrice('price10');
+	let price11 = getCleanPrice('price11');
+	let price12 = getCleanPrice('price12');
+
+	document.getElementById('price10').value = price10.toLocaleString('id-ID');
+	document.getElementById('price11').value = price11.toLocaleString('id-ID');
+	document.getElementById('price12').value = price12.toLocaleString('id-ID');
+
+	let multiplier = Math.max(1, parseInt(document.getElementById('mnojitel').value) || 1);
+	saveDataTrigger();
     
     let netCounts = [];
     let deductionsCopy = [];
@@ -393,7 +409,7 @@ function updateCostAndProgress() {
     grossCounts[10] = grossCounts[12] * 20;
     
     let totalCost = (netCounts[10] || 0) * price10 + (netCounts[11] || 0) * price11 + (netCounts[12] || 0) * price12;
-    document.getElementById('totalCostDisplay').innerText = totalCost.toLocaleString('id-ID') + " Gold";
+    document.getElementById('totalCostDisplay').innerText = "Gold " + totalCost.toLocaleString('id-ID');
     
     let grossTotalTokens = (grossCounts[10] || 0) + (grossCounts[12] || 0) * 20 + (grossCounts[11] || 0) * 20; 
     let netTotalTokens = (netCounts[10] || 0) + (netCounts[12] || 0) * 20 + (netCounts[11] || 0) * 20;
@@ -499,11 +515,9 @@ function updateCostAndProgress() {
     }
 })();
 
-function processTree(id) {
-    console.log("🚀 processTree dipanggil! ID Tome:", id);
-    
+function processTree(id) {    
     if (!id || !TOME_DB[id]) {
-        console.warn("⚠️ TOME_DB tidak ditemukan atau ID kosong!");
+        console.warn("TOME_DB tidak ditemukan atau ID kosong!");
         return;
     }
     
@@ -559,7 +573,7 @@ function processTree(id) {
         
         statsDebounceTimer = setTimeout(() => {
             window.sendStatsToFirebase(targetBuku);
-            console.log("📈 Statistik dikirim untuk:", targetBuku);
+            console.log("Statistik dikirim untuk:", targetBuku);
         }, 3000); 
     }
 }
@@ -891,14 +905,14 @@ if (typeof window.db !== 'undefined') {
             const inputPrice11 = document.getElementById('price11');
             const inputPrice12 = document.getElementById('price12');
 
-            if (inputPrice11) inputPrice11.value = window.hargaFragmentGlobal;
-            if (inputPrice12) inputPrice12.value = window.hargaMysticPageGlobal;
+            if (inputPrice11) inputPrice11.value = Number(window.hargaFragmentGlobal || 0).toLocaleString('id-ID');
+            if (inputPrice12) inputPrice12.value = Number(window.hargaMysticPageGlobal || 0).toLocaleString('id-ID');
             
             if (typeof updateCostAndProgress === 'function') {
                 updateCostAndProgress();
             }
             
-            console.log("🔥 Harga terupdate dari Admin & Sinkron ke UI:", window.hargaMysticPageGlobal, window.hargaFragmentGlobal);
+            console.log("Harga terupdate:", window.hargaMysticPageGlobal, window.hargaFragmentGlobal);
         }
     });
 
@@ -954,7 +968,7 @@ function syncTomeDatabase(callback) {
             ];
         });
         
-        console.log("✅ Database Tome berhasil disinkronisasi!");
+        console.log("Database Tome berhasil disinkronisasi!");
 
         if (typeof window.renderBookSelection === 'function') {
             window.renderBookSelection();
@@ -998,9 +1012,9 @@ function syncStatsDatabase(callback) {
     window.db.collection("game_config").doc("tome_stats").get().then((doc) => {
         if (doc.exists) {
             window.STATS_DB = doc.data();
-            console.log("✅ STATS_DB berhasil disinkronisasi!");
+            console.log("STATS_DB berhasil disinkronisasi!");
         } else {
-            console.warn("⚠️ Dokumen STATS_DB tidak ditemukan di Firebase.");
+            console.warn("Dokumen STATS_DB tidak ditemukan di Firebase.");
         }
         if (callback) callback();
     }).catch(err => {

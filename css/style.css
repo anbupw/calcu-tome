@@ -260,10 +260,13 @@ h1::before, h2::before {
 	border: 1px solid #475569;
 	color: var(--success);
 	font-weight: 600;
+	font-size: 0.95rem;
 	border-radius: 6px;
-	padding: 6px 10px;
-	width: 140px;
-	text-align: right;
+	padding: 6px 12px;
+	width: 150px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.5px;
 	outline: none;
 	font-family: 'Inter', sans-serif;
 }

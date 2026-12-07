@@ -350,20 +350,20 @@
 
                     <div class="cost-input-group">
                         <label><span style="background-position: 32px -32px;"></span> Token of Luck:</label>
-                        <input type="number" id="price10" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
+                        <input type="text" inputmode="numeric" id="price10" value="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
                     </div>
                     <div class="cost-input-group">
                         <label><span style="background-position: 64px 0px;"></span> Tome Fragment:</label>
-                        <input type="number" id="price11" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
+                        <input type="text" inputmode="numeric" id="price11" value="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
                     </div>
                     <div class="cost-input-group">
                         <label><span style="background-position: 32px 0px;"></span> Tome Page:</label>
-                        <input type="number" id="price12" value="0" min="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
+                        <input type="text" inputmode="numeric" id="price12" value="0" oninput="sanitizePrice(this); updateCostAndProgress();" placeholder="0">
                     </div>
 
                     <div class="total-cost-box">
                         <div class="total-cost-label" data-i18n="totalCostLabel">Total Sisa Biaya:</div>
-                        <div id="totalCostDisplay" class="total-cost-value">0 Gold</div>
+                        <div id="totalCostDisplay" class="total-cost-value">Gold 0</div>
                     </div>
 
                     <div class="calc-card" id="smartFarmingContainer" style="display: none; border-left: 4px solid var(--accent); margin-top: 20px;">
