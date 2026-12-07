@@ -210,25 +210,26 @@
 
         <div class="container">
 
-            <div class="main-column">
-
-                <div id="globalBanner" class="dynamic-banner" style="display: none;">
-                    <div class="marquee-box">
-                        <div class="marquee-content">
-                            <svg class="ui-icon ui-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m3 11 18-5v12L3 14v-3z"/>
-                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
-                            </svg>
-                            <span id="bannerText">Memuat pengumuman...</span>
-                        </div>
-                    </div>
-                    <button class="btn-close-banner" onclick="document.getElementById('globalBanner').style.display='none'" aria-label="Tutup pengumuman">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            <!-- 1. Banner Pengumuman (Membentang penuh di paling atas) -->
+            <div id="globalBanner" class="dynamic-banner" style="display: none;">
+                <div class="marquee-box">
+                    <div class="marquee-content">
+                        <svg class="ui-icon ui-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m3 11 18-5v12L3 14v-3z"/>
+                            <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
                         </svg>
-                    </button>
+                        <span id="bannerText">Memuat pengumuman...</span>
+                    </div>
                 </div>
+                <button class="btn-close-banner" onclick="document.getElementById('globalBanner').style.display='none'" aria-label="Tutup pengumuman">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
 
+            <!-- 2. BARIS ATAS: #cardTarget & #cardCraft (selalu sejajar atas & bawah) -->
+            <div class="top-calc-row">
                 <div class="calc-card" id="cardTarget">
                     <h1>
                         <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -247,45 +248,6 @@
                     <div id="vyborDiv" class="branch"></div>
                 </div>
 
-                <div class="calc-card" id="cardInventory">
-                    <h2>
-                        <svg class="ui-icon ui-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m7.5 4.27 9 5.15"/>
-                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-                            <path d="m3.3 7 8.7 5 8.7-5"/>
-                            <path d="M12 22V12"/>
-                        </svg>
-                        <span data-i18n="title4">Inventory</span>
-                    </h2>
-                    <div class="podzagolovok" id="nazvaniye_vychet" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                        <span data-i18n="desc4" style="flex: 1; min-width: 180px;">Item ini secara otomatis akan mengurangi total kebutuhan</span>
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <button class="btn-success btn-flex" style="background: #8b5cf6; box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.3);" onclick="openReverseCalcModal()">
-                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-                                    <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-                                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-                                    <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path d="m16 16-1.9-1.9"/>
-                                </svg>
-                                <span data-i18n="btnReverse">Analisis Potensi</span>
-                            </button>
-                            <button class="btn-success btn-flex" onclick="openInventoryModal()">
-                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10"/>
-                                    <path d="M8 12h8"/><path d="M12 8v8"/>
-                                </svg>
-                                <span data-i18n="btnAddItem">Tambah Item</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="deductionsList" class="branch"></div>
-                </div>
-
-            </div>
-
-            <div class="main-column">
                 <div class="calc-card" id="cardCraft">
                     <h2>
                         <svg class="ui-icon ui-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -331,7 +293,49 @@
 
                     <div id="rightTree" class="branch"></div>
                 </div>
+            </div>
 
+            <!-- 3. BARIS BAWAH KOLOM KIRI: Inventory -->
+            <div class="main-column">
+                <div class="calc-card" id="cardInventory">
+                    <h2>
+                        <svg class="ui-icon ui-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m7.5 4.27 9 5.15"/>
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                            <path d="m3.3 7 8.7 5 8.7-5"/>
+                            <path d="M12 22V12"/>
+                        </svg>
+                        <span data-i18n="title4">Inventory</span>
+                    </h2>
+                    <div class="podzagolovok" id="nazvaniye_vychet" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <span data-i18n="desc4" style="flex: 1; min-width: 180px;">Item ini secara otomatis akan mengurangi total kebutuhan</span>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn-success btn-flex" style="background: #8b5cf6; box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.3);" onclick="openReverseCalcModal()">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                                    <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                                    <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="m16 16-1.9-1.9"/>
+                                </svg>
+                                <span data-i18n="btnReverse">Analisis Potensi</span>
+                            </button>
+                            <button class="btn-success btn-flex" onclick="openInventoryModal()">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M8 12h8"/><path d="M12 8v8"/>
+                                </svg>
+                                <span data-i18n="btnAddItem">Tambah Item</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="deductionsList" class="branch"></div>
+                </div>
+            </div>
+
+            <!-- 4. BARIS BAWAH KOLOM KANAN: Estimasi Biaya & Chat -->
+            <div class="main-column">
                 <div class="calc-card" id="cardCost">
                     <h2>
                         <svg class="ui-icon ui-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -424,8 +428,8 @@
                         </button>
                     </div>
                 </div>
-
             </div>
+
         </div>
 
         <footer class="footer">
